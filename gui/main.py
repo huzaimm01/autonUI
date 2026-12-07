@@ -36,7 +36,14 @@ class FieldWidget(QtWidgets.QWidget):
         self.sprite = None
         self.play_distance = 0.0
         self.playing = False
+        self.robot_length = 0.9
+        self.robot_width = 0.7
         self.setMouseTracking(True)
+
+    def set_robot(self, robot):
+        self.robot_length = robot.length
+        self.robot_width = robot.width
+        self.update()
 
     def set_game(self, game):
         self.game = game
@@ -142,8 +149,8 @@ class FieldWidget(QtWidgets.QWidget):
             pos = self.path[0]
             heading = Utils.headings(self.path)[0] if len(self.path) > 1 else 0.0
         cx, cy = self.to_screen(*pos)
-        robot_w = 0.9 * scale
-        robot_h = 0.7 * scale
+        robot_w = self.robot_length * scale
+        robot_h = self.robot_width * scale
         if self.sprite:
             pix = self.sprite.scaled(int(max(robot_w, 10)), int(max(robot_h, 10)),
                                      QtCore.Qt.KeepAspectRatio,
@@ -250,6 +257,14 @@ class MainWindow(QtWidgets.QMainWindow):
         side.addWidget(QtWidgets.QLabel("POI type"))
         side.addWidget(self.poi_type_combo)
 
+        side.addWidget(QtWidgets.QLabel("Field pieces"))
+        self.piece_list = QtWidgets.QListWidget()
+        self.pieces = []
+        side.addWidget(self.piece_list)
+        self.pin_piece_btn = QtWidgets.QPushButton("Pin Piece")
+        self.pin_piece_btn.clicked.connect(self._pin_piece)
+        side.addWidget(self.pin_piece_btn)
+
         side.addWidget(QtWidgets.QLabel("Start (m)"))
         start_row = QtWidgets.QHBoxLayout()
         self.start_x_spin = self._spin(0.0, 16.45, 1.0, 0.1)
@@ -311,6 +326,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
         self.field = FieldWidget()
         self.field.clicked.connect(self._field_clicked)
+        self.field.set_robot(self.robot)
         main_layout.addWidget(self.field, 3)
 
         self._change_game(self.game_combo.currentText())
@@ -337,8 +353,28 @@ class MainWindow(QtWidgets.QMainWindow):
         self.path = []
         self.start = None
         self._refresh_poi_list()
+        self._refresh_piece_list()
         self.status_label.setText("%s loaded. Field %.2f m by %.2f m."
                                   % (name, self.game.field_length, self.game.field_width))
+
+    def _refresh_piece_list(self):
+        self.pieces = self.game.pinnable_pieces()
+        self.piece_list.clear()
+        for e in self.pieces:
+            self.piece_list.addItem("%s (%s) at %.2f, %.2f"
+                                    % (e.name, e.type, e.x, e.y))
+
+    def _pin_piece(self):
+        row = self.piece_list.currentRow()
+        if row < 0 or row >= len(self.pieces):
+            self.status_label.setText("Pick a field piece first, then press Pin Piece.")
+            return
+        e = self.pieces[row]
+        poi = POI(e.x, e.y, e.type, e.name)
+        self.pois.append(poi)
+        self._refresh_poi_list()
+        self.field.update()
+        self.status_label.setText("Pinned %s at (%.2f, %.2f)." % (e.name, e.x, e.y))
 
     def _read_robot(self):
         return RobotConfig(width=self.width_spin.value(),
@@ -356,12 +392,18 @@ class MainWindow(QtWidgets.QMainWindow):
             self.field.start = self.start
             self.status_label.setText("Start set to (%.2f, %.2f)." % (x, y))
         else:
-            poi_type = self.poi_type_combo.currentText()
-            poi = POI(x, y, poi_type, "%s %d" % (poi_type, len(self.pois) + 1))
+            snapped = self.game.snap_to_piece(x, y)
+            if snapped is not None:
+                poi = POI(snapped.x, snapped.y, snapped.type, snapped.name)
+                self.status_label.setText("Pinned %s at (%.2f, %.2f)."
+                                          % (snapped.name, snapped.x, snapped.y))
+            else:
+                poi_type = self.poi_type_combo.currentText()
+                poi = POI(x, y, poi_type, "%s %d" % (poi_type, len(self.pois) + 1))
+                self.status_label.setText("Added %s at (%.2f, %.2f)." % (poi_type, x, y))
             self.pois.append(poi)
             self.field.pois = self.pois
             self._refresh_poi_list()
-            self.status_label.setText("Added %s at (%.2f, %.2f)." % (poi_type, x, y))
         self.field.update()
 
     def _refresh_poi_list(self):
@@ -410,6 +452,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.length_spin.setValue(round(cad["length"], 2))
         self.width_spin.setValue(round(cad["width"], 2))
         self.height_spin.setValue(round(cad["height"], 2))
+        self.field.set_robot(self._read_robot())
         sprite_path = os.path.join(BASE_DIR, "robot_sprite.png")
         make_sprite(cad, sprite_path)
         self.sprite_path = sprite_path
@@ -420,6 +463,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def _plan(self):
         self.robot = self._read_robot()
+        self.field.set_robot(self.robot)
         self.start = (self.start_x_spin.value(), self.start_y_spin.value())
         if not self.pois:
             self.status_label.setText("Add at least one POI before planning.")
@@ -496,6 +540,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.height_spin.setValue(robot.height)
         self.vel_spin.setValue(robot.max_velocity)
         self.accel_spin.setValue(robot.max_acceleration)
+        self.field.set_robot(robot)
         self.start = data["start"]
         self.start_x_spin.setValue(self.start[0])
         self.start_y_spin.setValue(self.start[1])
