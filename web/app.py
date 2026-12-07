@@ -1,6 +1,6 @@
 """Web version of autonUI, same core planner as the desktop app.
 
-Crescendo 2024 and Reefscape 2025 only. POST /plan with a start and a
+Crescendo 2024, Reefscape 2025, and Rebuilt 2026. POST /plan with a start and a
 list of POIs, in visit order. Returns the planned path, its length in
 metres, and the time estimate in seconds.
 """

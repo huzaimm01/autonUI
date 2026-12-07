@@ -1,0 +1,188 @@
+{
+  "field_elements": [
+    {
+      "height": 1.19,
+      "name": "Red Hub",
+      "type": "target",
+      "width": 1.19,
+      "x": 4.03,
+      "y": 4.03
+    },
+    {
+      "height": 1.19,
+      "name": "Blue Hub",
+      "type": "target",
+      "width": 1.19,
+      "x": 12.51,
+      "y": 4.03
+    },
+    {
+      "height": 1.25,
+      "name": "Tower Red",
+      "type": "obstacle",
+      "width": 1.14,
+      "x": 0.57,
+      "y": 4.03
+    },
+    {
+      "height": 1.25,
+      "name": "Tower Blue",
+      "type": "obstacle",
+      "width": 1.14,
+      "x": 15.97,
+      "y": 4.03
+    },
+    {
+      "height": 1.85,
+      "name": "Bump Red South",
+      "type": "obstacle",
+      "width": 1.13,
+      "x": 4.03,
+      "y": 2.43
+    },
+    {
+      "height": 1.85,
+      "name": "Bump Red North",
+      "type": "obstacle",
+      "width": 1.13,
+      "x": 4.03,
+      "y": 5.63
+    },
+    {
+      "height": 1.85,
+      "name": "Bump Blue South",
+      "type": "obstacle",
+      "width": 1.13,
+      "x": 12.51,
+      "y": 2.43
+    },
+    {
+      "height": 1.85,
+      "name": "Bump Blue North",
+      "type": "obstacle",
+      "width": 1.13,
+      "x": 12.51,
+      "y": 5.63
+    },
+    {
+      "height": 1.67,
+      "name": "Trench Red South",
+      "type": "obstacle",
+      "width": 1.19,
+      "x": 5.63,
+      "y": 2.43
+    },
+    {
+      "height": 1.67,
+      "name": "Trench Red North",
+      "type": "obstacle",
+      "width": 1.19,
+      "x": 5.63,
+      "y": 5.63
+    },
+    {
+      "height": 1.67,
+      "name": "Trench Blue South",
+      "type": "obstacle",
+      "width": 1.19,
+      "x": 10.91,
+      "y": 2.43
+    },
+    {
+      "height": 1.67,
+      "name": "Trench Blue North",
+      "type": "obstacle",
+      "width": 1.19,
+      "x": 10.91,
+      "y": 5.63
+    },
+    {
+      "height": 0.69,
+      "name": "Depot Red",
+      "type": "note",
+      "width": 1.07,
+      "x": 1.2,
+      "y": 6.2
+    },
+    {
+      "height": 0.69,
+      "name": "Depot Blue",
+      "type": "note",
+      "width": 1.07,
+      "x": 15.34,
+      "y": 1.87
+    },
+    {
+      "height": 0.15,
+      "name": "Fuel 1",
+      "type": "note",
+      "width": 0.15,
+      "x": 6.5,
+      "y": 4.03
+    },
+    {
+      "height": 0.15,
+      "name": "Fuel 2",
+      "type": "note",
+      "width": 0.15,
+      "x": 7.4,
+      "y": 4.03
+    },
+    {
+      "height": 0.15,
+      "name": "Fuel 3",
+      "type": "note",
+      "width": 0.15,
+      "x": 8.3,
+      "y": 4.03
+    },
+    {
+      "height": 0.15,
+      "name": "Fuel 4",
+      "type": "note",
+      "width": 0.15,
+      "x": 9.2,
+      "y": 4.03
+    },
+    {
+      "height": 0.15,
+      "name": "Fuel 5",
+      "type": "note",
+      "width": 0.15,
+      "x": 10.0,
+      "y": 4.03
+    },
+    {
+      "height": 0.15,
+      "name": "Fuel 6",
+      "type": "note",
+      "width": 0.15,
+      "x": 8.27,
+      "y": 4.9
+    },
+    {
+      "height": 1.0,
+      "name": "Outpost Red",
+      "type": "obstacle",
+      "width": 1.0,
+      "x": 0.5,
+      "y": 7.57
+    },
+    {
+      "height": 1.0,
+      "name": "Outpost Blue",
+      "type": "obstacle",
+      "width": 1.0,
+      "x": 16.04,
+      "y": 0.5
+    }
+  ],
+  "field_length": 16.54,
+  "field_width": 8.07,
+  "name": "Rebuilt",
+  "notes": "Field size and Hub positions are from the official FIRST manual. Hubs are 47 in by 47 in, 1.19 m by 1.19 m, 158.6 in, 4.03 m, from the alliance wall. Fuel balls are 5.91 in, 0.15 m, diameter, 504 total, with the neutral zone grid 206 in by 72 in, 5.23 m by 1.83 m, centred at the field centre. Only 6 Fuel pieces are listed here, representative of the 504 balls, not all of them. Bump, Trench, Depot, Tower, and Outpost positions are estimated from the top-down field photo and must be verified against official field drawings before competition use. Trench is placed beside the Bump toward the field centre, not stacked in Y, because stacking Bump and Trench in Y would seal the field with no robot passage to the centre.",
+  "point_values": {
+    "fuel": 1,
+    "tower": 3
+  }
+}

@@ -4,7 +4,8 @@ Coordinate system, fixed from the original:
 X is the long field axis, 0 to field_length.
 Y is the short axis, 0 to field_width.
 His data files use that layout. Crescendo is 16.45 m long by 8.02 m wide,
-Reefscape is 16.30 m long by 8.10 m wide. A field element's width runs
+Reefscape is 16.30 m long by 8.10 m wide, Rebuilt is 16.54 m long by
+8.07 m wide. A field element's width runs
 along X and its height runs along Y.
 """
 import json
@@ -12,7 +13,7 @@ import math
 import os
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
-GAMES = ("Crescendo", "Reefscape")
+GAMES = ("Crescendo", "Reefscape", "Rebuilt")
 
 
 class FieldElement:
