@@ -7,8 +7,9 @@ exports code I can drop into a robot project.
 
 ## What it does
 
-- Built-in fields for Crescendo 2024 (16.45 m by 8.02 m) and Reefscape 2025
-  (16.30 m by 8.10 m), from the field data in this repo.
+- Built-in fields for Crescendo 2024 (16.45 m by 8.02 m), Reefscape 2025
+  (16.30 m by 8.10 m), and Rebuilt 2026 (16.54 m by 8.07 m), from the
+  field data in this repo.
 - CAD upload for STL and OBJ. It reads the bounding box, fills in robot
   length, width, and height, and draws a top-down 2D sprite of the robot
   on the field. STEP works only if trimesh is installed.
@@ -52,20 +53,25 @@ Tests:
 python3 -m unittest discover -s tests -v
 ```
 
-26 tests, all passing on this machine. They cover the planner going
+32 tests, all passing on this machine. They cover the planner going
 around an obstacle, POIs visited in order, smoothing keeping the
 endpoints, CAD bounding boxes and sprites, swerve and differential
 code generation, pinning real field pieces, and target structures
 blocking the path, plus a full Crescendo run end to end. One smoke
 run gave 65 points, 13.38 m, about 6.0 s, from (1.0, 1.0) through a
 note at (4.5, 2.0) to the Speaker approach point at (13.8, 4.0).
+A Rebuilt smoke run gave 48 points, 9.62 m, about 4.7 s, from
+(1.0, 1.0) through Fuel 1 at (6.5, 4.03) to the Red Hub approach
+point at (5.425, 4.03).
 
 ## Limits I know about
 
-- Only Crescendo 2024 and Reefscape 2025 are built in. I left out
-  REBUILT 2026. Its field size is in the official FIRST manual
-  (about 8.07 m by 16.54 m) but I did not verify element positions well
-  enough to ship them, so I did not guess.
+- Rebuilt 2026 is built in, but only the field size and the Hub
+  positions are from the official FIRST manual. Bump, Trench,
+  Depot, Tower, and Outpost positions are estimated from the
+  top-down field photo and must be verified against official
+  field drawings before competition use. Only 6 Fuel pieces are
+  listed, representative of the 504 Fuel balls, not all of them.
 - The gains in the generated Java and C++ files are example values.
   Tune them for the real robot before running the code.
 - The time estimate is a trapezoidal estimate, not a full simulation.
