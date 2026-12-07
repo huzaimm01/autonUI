@@ -1,82 +1,45 @@
 # autonUI
 
-I built this to plan FRC auton paths without hand-writing waypoints. Pick a
-game, upload a CAD of the robot, click the field to set a start and pin
-points of interest, and it plans the path, shows it on the field, and
-exports code I can drop into a robot project.
+Pick a season, upload a CAD model of your robot, click the field to set a starting position and pin points of interest, and let autonUI plan the path, visualize it on the field, and export code you can drop directly into a robot project.
 
-## What it does
+What it does
 
-- Built-in fields for Crescendo 2024 (16.45 m by 8.02 m), Reefscape 2025
-  (16.30 m by 8.10 m), and Rebuilt 2026 (16.54 m by 8.07 m), from the
-  field data in this repo.
-- CAD upload for STL and OBJ. It reads the bounding box, fills in robot
-  length, width, and height, and draws a top-down 2D sprite of the robot
-  on the field. STEP works only if trimesh is installed.
-- A* planning on a 0.2 m grid, with the robot footprint checked against
-  obstacles and target structures, smoothing, and a time estimate from
-  max velocity and acceleration. It plans through POIs in the order I
-  list them. A path to a target stops 0.8 m in front of it instead of
-  driving through it.
-- POI pinning: pick a real field piece from the list to pin it at its
-  exact spot, or click the field. Clicking within 0.5 m of a piece
-  snaps the POI to that piece. Reorder POIs or delete them.
-- Playback: the robot sprite moves along the planned path at the
-  estimated speed. The sprite is sized from the real robot length
-  and width, from the CAD or the robot fields.
-- Code export: WPILib Java and C++ that match the drivetrain picked
-  in the app. Swerve robots get SwerveControllerCommand with a
-  HolonomicDriveController. Differential robots get RamseteCommand.
-  There is also a PathPlanner path JSON, and path.json and path.csv.
-  The generated files contain the actual planned waypoints.
-- Save and load auton projects as JSON, with the game, robot, start,
-  POIs, path, and CAD info.
+* Built-in fields: Includes Crescendo 2024 (16.45 m × 8.02 m), Reefscape 2025 (16.30 m × 8.10 m), and Rebuilt 2026 (16.54 m × 8.07 m), using field data from this repository.
+* CAD upload: Supports STL and OBJ files. Reads the bounding box to automatically populate robot length, width, and height, then generates a top-down 2D robot sprite for field visualization. STEP support is available when trimesh is installed.
+* Path planning: Uses A* on a 0.2 m grid, accounting for the robot footprint, obstacles, and target structures. Paths are smoothed, with travel times estimated from maximum velocity and acceleration. POIs are visited in the order specified. When navigating to a target, the robot stops 0.8 m before reaching it rather than driving through it.
+* POI pinning: Select an actual field element from the list to pin it at its exact location, or click anywhere on the field. Clicks within 0.5 m of a field element automatically snap to it. POIs can also be reordered or deleted.
+* Path playback: Animates the robot sprite along the planned path at its estimated speed. The sprite is scaled to the robot’s actual length and width, using either CAD dimensions or manually entered robot dimensions.
+* Code export: Generates WPILib Java and C++ code based on the drivetrain selected in the app. Swerve drivetrains use SwerveControllerCommand with a HolonomicDriveController, while differential drivetrains use RamseteCommand. Also exports a PathPlanner path JSON file, along with path.json and path.csv. All generated files contain the actual planned waypoints.
+* Project management: Save and load autonomous projects as JSON files, including the selected game, robot configuration, starting position, POIs, planned path, and CAD information.
 
-## How I run it
+How to run
 
-Desktop app:
+Desktop app
 
-```
 pip install -r requirements.txt
 python3 run_gui.py
-```
 
-Web app:
+Web app
 
-```
 python3 run_web.py
-```
 
-Tests:
+Run tests
 
-```
 python3 -m unittest discover -s tests -v
-```
 
-32 tests, all passing on this machine. They cover the planner going
-around an obstacle, POIs visited in order, smoothing keeping the
-endpoints, CAD bounding boxes and sprites, swerve and differential
-code generation, pinning real field pieces, and target structures
-blocking the path, plus a full Crescendo run end to end. One smoke
-run gave 65 points, 13.38 m, about 6.0 s, from (1.0, 1.0) through a
-note at (4.5, 2.0) to the Speaker approach point at (13.8, 4.0).
-A Rebuilt smoke run gave 48 points, 9.62 m, about 4.7 s, from
-(1.0, 1.0) through Fuel 1 at (6.5, 4.03) to the Red Hub approach
-point at (5.425, 4.03).
+Test results
 
-## Limits I know about
+All 32 tests pass on this machine. Coverage includes obstacle avoidance, ordered POI navigation, endpoint preservation during path smoothing, CAD bounding boxes and sprite generation, swerve and differential code generation, field-element pinning, and target structures blocking the path. The suite also includes a full end-to-end Crescendo run.
 
-- Rebuilt 2026 is built in, but only the field size and the Hub
-  positions are from the official FIRST manual. Bump, Trench,
-  Depot, Tower, and Outpost positions are estimated from the
-  top-down field photo and must be verified against official
-  field drawings before competition use. Only 6 Fuel pieces are
-  listed, representative of the 504 Fuel balls, not all of them.
-- The gains in the generated Java and C++ files are example values.
-  Tune them for the real robot before running the code.
-- The time estimate is a trapezoidal estimate, not a full simulation.
-  It does not model turning, wheel slip, or intake time.
-- CAD units are assumed to be metres. Files clearly in millimetres
-  (largest dimension over 10) are divided by 1000. Other units need
-  manual correction in the robot size fields.
-- The previous version is preserved in git history.
+Two smoke tests produced the following results:
+
+* Crescendo: 65 waypoints, 13.38 m total distance, and an estimated 6.0 s. The route starts at (1.0, 1.0), passes through a Note at (4.5, 2.0), and ends at the Speaker approach point at (13.8, 4.0).
+* Rebuilt: 48 waypoints, 9.62 m total distance, and an estimated 4.7 s. The route starts at (1.0, 1.0), passes through Fuel 1 at (6.5, 4.03), and ends at the Red Hub approach point at (5.425, 4.03).
+
+Known limitations
+
+* Field element accuracy: Hub positions are taken from the official FIRST manual. Bump, Trench, Depot, Tower, and Outpost positions are estimated from the top-down field image and must be verified against official field drawings before competition use. Only six Fuel pieces are represented, rather than all 504 Fuel balls.
+* Generated control gains: The gains in the generated Java and C++ files are example values and must be tuned for the actual robot before running the code.
+* Travel time estimates: Uses a trapezoidal motion profile rather than a full physics simulation. Turning, wheel slip, and intake time are not modelled.
+* CAD units: CAD dimensions are assumed to be in metres. Files with a largest dimension greater than 10 are assumed to use millimetres and automatically converted to metres. Other units require manual correction in the robot dimensions fields.
+* Version history: The previous version is preserved in Git history.
