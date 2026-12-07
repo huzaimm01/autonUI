@@ -1,4 +1,4 @@
-# autonUI
+autonUI
 
 Pick a season, upload a CAD model of your robot, click the field to set a starting position and pin points of interest, and let autonUI plan the path, visualize it on the field, and export code you can drop directly into a robot project.
 
@@ -12,21 +12,25 @@ What it does
 * Code export: Generates WPILib Java and C++ code based on the drivetrain selected in the app. Swerve drivetrains use SwerveControllerCommand with a HolonomicDriveController, while differential drivetrains use RamseteCommand. Also exports a PathPlanner path JSON file, along with path.json and path.csv. All generated files contain the actual planned waypoints.
 * Project management: Save and load autonomous projects as JSON files, including the selected game, robot configuration, starting position, POIs, planned path, and CAD information.
 
-How to run
+# How to run
 
-Desktop app
+Desktop app:
 
+```
 pip install -r requirements.txt
 python3 run_gui.py
+```
 
-Web app
-
+Web app:
+```
 python3 run_web.py
 
+```
 Run tests
 
+```
 python3 -m unittest discover -s tests -v
-
+```
 Test results
 
 All 32 tests pass on this machine. Coverage includes obstacle avoidance, ordered POI navigation, endpoint preservation during path smoothing, CAD bounding boxes and sprite generation, swerve and differential code generation, field-element pinning, and target structures blocking the path. The suite also includes a full end-to-end Crescendo run.
