@@ -8,6 +8,7 @@ Reefscape is 16.30 m long by 8.10 m wide. A field element's width runs
 along X and its height runs along Y.
 """
 import json
+import math
 import os
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
@@ -74,6 +75,83 @@ class GameConfig:
 
     def targets(self):
         return [e for e in self.field_elements if e.type == "target"]
+
+    def blocking_elements(self):
+        """Elements the robot must not drive through, with the robot
+        footprint inflated. Obstacles plus target structures such as
+        the Speaker, Amp, and Reef. Notes are pieces to collect, not
+        structures, so they do not block."""
+        return [e for e in self.field_elements
+                if e.type in ("obstacle", "target")]
+
+    def target_at(self, x, y, tol=0.5):
+        """The target structure nearest (x, y), if within tol metres."""
+        best = None
+        best_d = None
+        for e in self.targets():
+            d = math.hypot(x - e.x, y - e.y)
+            if d <= tol and (best_d is None or d < best_d):
+                best = e
+                best_d = d
+        return best
+
+    def approach_point_for(self, element, offset=0.8):
+        """Point offset metres outside the face of a target structure,
+        toward the field centre. The robot stops there instead of
+        driving into the structure."""
+        cx = self.field_length / 2.0
+        cy = self.field_width / 2.0
+        dx = cx - element.x
+        dy = cy - element.y
+        dist = math.hypot(dx, dy)
+        if dist == 0:
+            ux, uy = -1.0, 0.0
+        else:
+            ux, uy = dx / dist, dy / dist
+        # Distance from the centre to the face along this direction.
+        t = float("inf")
+        if ux != 0:
+            t = min(t, abs(element.width / 2.0 / ux))
+        if uy != 0:
+            t = min(t, abs(element.height / 2.0 / uy))
+        if t == float("inf"):
+            t = element.width / 2.0
+        ax = element.x + ux * (t + offset)
+        ay = element.y + uy * (t + offset)
+        ax = min(max(ax, 0.0), self.field_length)
+        ay = min(max(ay, 0.0), self.field_width)
+        return (ax, ay)
+
+    def pinnable_pieces(self):
+        """The real field pieces a POI can pin: notes to collect plus
+        scoring targets. Obstacles such as the Reefscape Crate are not
+        pinnable."""
+        return [e for e in self.field_elements
+                if e.type in ("note", "target")]
+
+    def piece_by_name(self, name):
+        for e in self.pinnable_pieces():
+            if e.name == name:
+                return e
+        return None
+
+    def poi_for_piece(self, name):
+        """A POI at the exact coordinates of a named field piece."""
+        e = self.piece_by_name(name)
+        if e is None:
+            raise ValueError("No field piece named %s in %s" % (name, self.name))
+        return POI(e.x, e.y, e.type, e.name)
+
+    def snap_to_piece(self, x, y, radius=0.5):
+        """The nearest pinnable piece within radius metres, or None."""
+        best = None
+        best_d = None
+        for e in self.pinnable_pieces():
+            d = math.hypot(x - e.x, y - e.y)
+            if d <= radius and (best_d is None or d < best_d):
+                best = e
+                best_d = d
+        return best
 
 
 def list_games():

@@ -38,7 +38,10 @@ class TestSmoke(unittest.TestCase):
             path = planner.plan_path(start, [(p.x, p.y) for p in pois])
             self.assertTrue(len(path) > 10)
             self.assertAlmostEqual(path[0][0], 1.0, places=2)
-            self.assertAlmostEqual(path[-1][0], 15.1, places=2)
+            # Final point is the Speaker approach point, 0.8 m outside
+            # its face toward the field centre, not the Speaker itself.
+            self.assertAlmostEqual(path[-1][0], 13.8, places=2)
+            self.assertAlmostEqual(path[-1][1], 4.0, places=2)
             length = planner.path_length(path)
             seconds = planner.estimate_time(path)
             self.assertGreater(length, 10.0)
@@ -46,6 +49,9 @@ class TestSmoke(unittest.TestCase):
             self.assertLess(seconds, 20.0)
 
             files = generate_all(path, robot, "Crescendo")
+            # This robot is swerve, so the Java export must be swerve code.
+            self.assertIn("SwerveControllerCommand", files["AutonPath.java"])
+            self.assertNotIn("RamseteCommand", files["AutonPath.java"])
             for name, text in files.items():
                 out = os.path.join(tmp, name)
                 with open(out, "w") as f:

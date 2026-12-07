@@ -12,30 +12,54 @@ from app import (generate_all, generate_java, generate_cpp,
 from app.config import POI
 
 
-def planned_path():
+def planned_path(drivetrain="swerve"):
     game = load_game("Crescendo")
     robot = RobotConfig(width=0.7, length=0.9, height=0.8,
-                        max_velocity=3.0, max_acceleration=2.0)
+                        max_velocity=3.0, max_acceleration=2.0,
+                        drivetrain=drivetrain)
     planner = PathPlanner(game, robot)
     path = planner.plan_path((1.0, 1.0), [(4.5, 2.0), (15.1, 4.0)])
     return path, robot
 
 
 class TestCodegen(unittest.TestCase):
-    def test_java_contains_waypoints(self):
-        path, robot = planned_path()
+    def test_java_swerve_contains_swerve_controller(self):
+        path, robot = planned_path("swerve")
+        java = generate_java(path, robot, "Crescendo")
+        self.assertIn("TrajectoryGenerator", java)
+        self.assertIn("SwerveControllerCommand", java)
+        self.assertIn("HolonomicDriveController", java)
+        self.assertIn("1.000, 1.000", java)
+        # Final waypoint is the Speaker approach point, not the Speaker itself.
+        self.assertIn("13.800", java)
+        self.assertNotIn("15.100", java)
+        self.assertNotIn("RamseteCommand", java)
+
+    def test_java_differential_contains_ramsete(self):
+        path, robot = planned_path("differential")
         java = generate_java(path, robot, "Crescendo")
         self.assertIn("TrajectoryGenerator", java)
         self.assertIn("RamseteCommand", java)
         self.assertIn("1.000, 1.000", java)
-        self.assertIn("15.100, 4.000", java)
+        self.assertIn("13.800", java)
+        self.assertNotIn("SwerveControllerCommand", java)
 
-    def test_cpp_contains_waypoints(self):
-        path, robot = planned_path()
+    def test_cpp_swerve_contains_swerve_controller(self):
+        path, robot = planned_path("swerve")
+        cpp = generate_cpp(path, robot, "Crescendo")
+        self.assertIn("TrajectoryGenerator", cpp)
+        self.assertIn("SwerveControllerCommand", cpp)
+        self.assertIn("HolonomicDriveController", cpp)
+        self.assertIn("13.800_m", cpp)
+        self.assertNotIn("RamseteCommand", cpp)
+
+    def test_cpp_differential_contains_ramsete(self):
+        path, robot = planned_path("differential")
         cpp = generate_cpp(path, robot, "Crescendo")
         self.assertIn("TrajectoryGenerator", cpp)
         self.assertIn("RamseteCommand", cpp)
-        self.assertIn("15.100_m", cpp)
+        self.assertIn("13.800_m", cpp)
+        self.assertNotIn("SwerveControllerCommand", cpp)
 
     def test_pathplanner_json_is_valid(self):
         path, robot = planned_path()
@@ -45,7 +69,7 @@ class TestCodegen(unittest.TestCase):
         anchors = [(w["anchorPoint"]["x"], w["anchorPoint"]["y"])
                    for w in data["waypoints"]]
         self.assertAlmostEqual(anchors[0][0], 1.0, places=2)
-        self.assertAlmostEqual(anchors[-1][0], 15.1, places=2)
+        self.assertAlmostEqual(anchors[-1][0], 13.8, places=2)
         self.assertAlmostEqual(anchors[-1][1], 4.0, places=2)
         self.assertEqual(data["globalConstraints"]["maxVelocity"], 3.0)
 

@@ -37,7 +37,7 @@ class PathPlanner:
 
     def is_obstacle(self, gx, gy):
         rx, ry = gx * self.resolution, gy * self.resolution
-        for obj in self.game.obstacles():
+        for obj in self.game.blocking_elements():
             # Robot length runs along X, robot width along Y.
             # Element width runs along X, height along Y.
             if (abs(rx - obj.x) < (obj.width + self.robot.length) / 2
@@ -46,11 +46,21 @@ class PathPlanner:
         return False
 
     def _point_in_obstacle(self, x, y):
-        for obj in self.game.obstacles():
+        for obj in self.game.blocking_elements():
             if (abs(x - obj.x) < (obj.width + self.robot.length) / 2
                     and abs(y - obj.y) < (obj.height + self.robot.width) / 2):
                 return True
         return False
+
+    def resolve_goal(self, goal):
+        """If a goal is a target structure, return its approach point
+        0.8 m outside the face toward the field centre. Notes and
+        plain waypoints are returned unchanged, so the robot drives
+        right to a game piece it has to collect."""
+        target = self.game.target_at(goal[0], goal[1])
+        if target is None:
+            return (goal[0], goal[1])
+        return self.game.approach_point_for(target)
 
     def _in_bounds(self, x, y):
         return 0 <= x < self.game.field_length and 0 <= y < self.game.field_width
@@ -130,10 +140,15 @@ class PathPlanner:
         return out
 
     def plan_path(self, start, goals):
-        """Plan from start through each goal in order. Returns [] if any leg fails."""
+        """Plan from start through each goal in order. Returns [] if any leg fails.
+
+        A goal on a target structure is planned to its approach point
+        instead, so the path never drives through the structure.
+        """
+        resolved = [self.resolve_goal(g) for g in goals]
         full_path = []
         current = start
-        for goal in goals:
+        for goal in resolved:
             segment = self.a_star(current, goal)
             if not segment:
                 return []
@@ -144,7 +159,7 @@ class PathPlanner:
             # Grid cells snap points to 0.2 m. Restore the exact start
             # and final goal so code generation uses real coordinates.
             smoothed[0] = (start[0], start[1])
-            smoothed[-1] = (goals[-1][0], goals[-1][1])
+            smoothed[-1] = (resolved[-1][0], resolved[-1][1])
         return smoothed
 
     def path_length(self, path):
